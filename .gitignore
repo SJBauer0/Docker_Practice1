@@ -1,0 +1,36 @@
+# Bash
+*.sh.bak
+*.swp
+*.swo
+*~
+.bash_history
+.bashrc.local
+
+# Terraform
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+.terraform/
+.terraform.lock.hcl
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# General
+.DS_Store
+.env
+.env.local
+.vscode/
+.idea/
+*.log
+node_modules/
+.git/
+.vscode/
