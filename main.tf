@@ -101,7 +101,7 @@ resource "aws_vpc_security_group_ingress_rule" "ec2_sg_2_ingress" {
 #   Unified IAM Role, Policies, and Instance Profile
 # -----------------------------------------------------
 
-# 1. The Single IAM Role for the EC2 Instances
+# IAM Role for the EC2 Instances with S3 Access and SSM Permissions
 resource "aws_iam_role" "ec2_unified_role" {
   name = "ec2-unified-app-role"
 
@@ -119,7 +119,7 @@ resource "aws_iam_role" "ec2_unified_role" {
   })
 }
 
-# 2. The Fixed Custom Policy for S3 Access
+# The Fixed Custom Policy for S3 Access
 resource "aws_iam_policy" "ec2_access_s3_policy" {
   name        = "EC2AccessS3Policy"
   description = "Policy to allow EC2 instances to access the S3 bucket"
@@ -134,6 +134,7 @@ resource "aws_iam_policy" "ec2_access_s3_policy" {
           "s3:PutObject",
           "s3:ListBucket"
         ]
+        # This points to the S3 bucket created by the module, allowing both bucket-level and object-level permissions
         Resource = [
           module.s3_bucket.bucket_arn,
           "${module.s3_bucket.bucket_arn}/*"
@@ -143,20 +144,20 @@ resource "aws_iam_policy" "ec2_access_s3_policy" {
   })
 }
 
-# 3. Attach the Custom S3 Policy to the Role
+# Attach the Custom S3 Policy to the Role
 resource "aws_iam_role_policy_attachment" "s3_policy_attach" {
   role       = aws_iam_role.ec2_unified_role.name
   policy_arn = aws_iam_policy.ec2_access_s3_policy.arn
 }
 
-# 4. Attach the AWS Managed Policy for SSM to the Role
+# Attach the AWS Managed Policy for SSM to the Role
 resource "aws_iam_role_policy_attachment" "ssm_policy_attach" {
   role = aws_iam_role.ec2_unified_role.name
-  # This is the official AWS managed policy for Systems Manager core functionality
+  # Policy for Systems Manager core functionality
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 }
 
-# 5. Create the Instance Profile (The wrapper that connects the role to the EC2 instances)
+# Create the Instance Profile (The wrapper that connects the role to the EC2 instances)
 resource "aws_iam_instance_profile" "ec2_unified_profile" {
   name = "ec2-unified-profile"
   role = aws_iam_role.ec2_unified_role.name

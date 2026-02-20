@@ -1,39 +1,51 @@
-# Terraform EC2 Module
+# AWS EC2 Instance Terraform Module
 
-Minimal Terraform module to create an EC2 instance.
+This Terraform module simplifies the deployment of an **Amazon EC2 instance**. It automatically fetches the latest **Amazon Linux 2 AMI** and allows for flexible configuration of networking, IAM roles, and initialization scripts via user data.
 
-## Description
-Creates an EC2 instance using a referenced AMI and IAM instance profile. The module expects a data source `data.aws_ami.nginx_ami` and an IAM role `aws_iam_role.ec2_s3_role` to be present (either defined in this module or provided by the caller).
+## Features
 
-## Requirements
-- Terraform 0.12+ (adjust as needed)
-- AWS provider configured
+* **Dynamic AMI Selection**: Automatically stays up-to-date by fetching the latest Amazon Linux 2 HVM AMI.
+* **Customizable Networking**: Easily attach the instance to specific subnets and security groups.
+* **IAM Integration**: Support for IAM instance profiles to grant the instance specific AWS permissions.
+* **Bootstrap Ready**: Includes a `user_data` variable for passing shell scripts or cloud-init configurations.
 
-## Inputs
-- ec2_instance_type (string, default: "t2.micro") — EC2 instance type.
-- aws_region (string, default: "us-east-1") — AWS region (currently used as availability zone in the module).
-- name (string) — Name tag / identifier.
-- user_data (string) — User data script.
-- subnet_id (string) — Subnet ID for the instance.
-- security_group_ids (list(string)) — Security group IDs.
+## Usage
 
-## Outputs
-- ec2_id — The created EC2 instance ID.
-
-## Example
 ```hcl
-module "ec2" {
-    source            = "./modules/ec2"
-    name              = "example"
-    ec2_instance_type = "t2.micro"
-    aws_region        = "us-east-1"
-    user_data         = file("bootstrap.sh")
-    subnet_id         = module.vpc.public_subnet_id
-    security_group_ids = [aws_security_group.web_sg.id]
+module "web_server" {
+  source = "./modules/ec2"
+
+  Name                 = "primary-web-server"
+  ec2_instance_type    = "t3.small"
+  subnet_id            = "subnet-0123456789abcdef0"
+  security_group_ids   = ["sg-0a1b2c3d4e5f6g7h8"]
+  iam_instance_profile = "EC2-S3-ReadOnly-Role"
+  user_data            = file("scripts/init.sh")
 }
+
 ```
 
-## Notes
-- Ensure `data.aws_ami.nginx_ami` is defined and returns the desired AMI.
-- Ensure `aws_iam_role.ec2_s3_role` (or adjust `iam_instance_profile`) exists and is configured for the instance.
-- Adjust `availability_zone` vs `region` usage if needed.
+## Requirements
+
+| Name | Version |
+| --- | --- |
+| **Terraform** | >= 0.12 |
+| **AWS Provider** | >= 3.0 |
+
+## Inputs
+
+| Name | Description | Type | Default | Required |
+| --- | --- | --- | --- | --- |
+| `Name` | Name tag for the EC2 instance | `string` | n/a | **Yes** |
+| `subnet_id` | The VPC Subnet ID to launch in | `string` | n/a | **Yes** |
+| `security_group_ids` | List of security group IDs to associate with | `list(string)` | n/a | **Yes** |
+| `iam_instance_profile` | IAM instance profile name for the instance | `string` | n/a | **Yes** |
+| `user_data` | The user data to provide when launching the instance | `string` | n/a | **Yes** |
+| `ec2_instance_type` | EC2 instance type for deploying resources | `string` | `"t3.micro"` | No |
+| `aws_region` | AWS region for deploying resources | `string` | `"us-east-1"` | No |
+
+## Outputs
+
+| Name | Description |
+| --- | --- |
+| `ec2_id` | The ID of the created EC2 instance |

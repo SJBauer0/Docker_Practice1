@@ -15,6 +15,7 @@ variable "ec2_name_2" {
 
 variable "s3_bucket_name" {
   default     = "my-terraform-s3-bucket-sjb-2026"
+  // Note: If this name is changed, update the bucket name in the docker_pull_image.sh 
   description = "Name of the S3 bucket"
 }
 

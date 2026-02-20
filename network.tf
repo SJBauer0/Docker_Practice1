@@ -19,6 +19,7 @@ resource "aws_subnet" "sjb-subnet" {
   vpc_id     = aws_vpc.sjb-vpc.id
   cidr_block = "10.0.1.0/24"
 
+  # This subnet will make the instances be lauched in this AZ
   availability_zone = "us-east-1a"
 
   # Automatically get a Public IP
